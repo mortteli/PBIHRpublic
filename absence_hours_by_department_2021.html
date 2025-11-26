@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absence Hours by Department - 2021</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .chart-container {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+        
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+        
+        th:first-child {
+            border-top-left-radius: 10px;
+        }
+        
+        th:last-child {
+            border-top-right-radius: 10px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.3s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        td {
+            padding: 18px 20px;
+            font-size: 1em;
+            color: #333;
+        }
+        
+        td:first-child {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        td:last-child {
+            font-weight: 600;
+            color: #667eea;
+            text-align: right;
+            font-size: 1.1em;
+        }
+        
+        .rank {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+        
+        .rank.top-3 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .hours-bar {
+            display: inline-block;
+            height: 8px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            margin-left: 15px;
+            vertical-align: middle;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Absence Hours by Department</h1>
+            <p>2021 Analysis - Sorted by Descending Order</p>
+        </div>
+        
+        <div class="content">
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Departments</h3>
+                    <div class="value" id="totalDepts">16</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Absence Hours</h3>
+                    <div class="value" id="totalHours">20,520</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average per Department</h3>
+                    <div class="value" id="avgHours">1,282.5</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Top Department</h3>
+                    <div class="value" style="font-size: 1.2em;" id="topDept">Kemiallinen käsittely</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">Absence Hours by Department (2021)</div>
+                <canvas id="absenceChart"></canvas>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Department (Finnish)</th>
+                            <th>Absence Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td><span class="rank top-3">1</span></td>
+                            <td>Kemiallinen käsittely</td>
+                            <td>2,347.5 <div class="hours-bar" style="width: 100%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank top-3">2</span></td>
+                            <td>Kennovalinta</td>
+                            <td>2,227.5 <div class="hours-bar" style="width: 94.9%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank top-3">3</span></td>
+                            <td>Kunnossapito</td>
+                            <td>2,032.5 <div class="hours-bar" style="width: 86.6%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">4</span></td>
+                            <td>Tuotanto</td>
+                            <td>1,890.0 <div class="hours-bar" style="width: 80.5%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">5</span></td>
+                            <td>Kokoonpano</td>
+                            <td>1,447.5 <div class="hours-bar" style="width: 61.7%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">6</span></td>
+                            <td>Lämpöhallinta</td>
+                            <td>1,440.0 <div class="hours-bar" style="width: 61.3%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">7</span></td>
+                            <td>Laadunvalvonta</td>
+                            <td>1,275.0 <div class="hours-bar" style="width: 54.3%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">8</span></td>
+                            <td>Talous ja kirjanpito</td>
+                            <td>1,267.5 <div class="hours-bar" style="width: 54.0%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">9</span></td>
+                            <td>Henkilöstöhallinto</td>
+                            <td>1,117.5 <div class="hours-bar" style="width: 47.6%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">10</span></td>
+                            <td>Myynti ja markkinointi</td>
+                            <td>997.5 <div class="hours-bar" style="width: 42.5%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">11</span></td>
+                            <td>Johtoryhmä</td>
+                            <td>982.5 <div class="hours-bar" style="width: 41.9%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">12</span></td>
+                            <td>Testaus ja validointi</td>
+                            <td>952.5 <div class="hours-bar" style="width: 40.6%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">13</span></td>
+                            <td>Logistiikka ja varasto</td>
+                            <td>885.0 <div class="hours-bar" style="width: 37.7%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">14</span></td>
+                            <td>Ohjelmisto ja BMS</td>
+                            <td>780.0 <div class="hours-bar" style="width: 33.2%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">15</span></td>
+                            <td>Akkukemia</td>
+                            <td>592.5 <div class="hours-bar" style="width: 25.2%;"></div></td>
+                        </tr>
+                        <tr>
+                            <td><span class="rank">16</span></td>
+                            <td>Tutkimus ja kehitys</td>
+                            <td>585.0 <div class="hours-bar" style="width: 24.9%;"></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Chart data
+        const departments = [
+            'Kemiallinen käsittely', 'Kennovalinta', 'Kunnossapito', 'Tuotanto',
+            'Kokoonpano', 'Lämpöhallinta', 'Laadunvalvonta', 'Talous ja kirjanpito',
+            'Henkilöstöhallinto', 'Myynti ja markkinointi', 'Johtoryhmä', 'Testaus ja validointi',
+            'Logistiikka ja varasto', 'Ohjelmisto ja BMS', 'Akkukemia', 'Tutkimus ja kehitys'
+        ];
+        
+        const hours = [
+            2347.5, 2227.5, 2032.5, 1890.0, 1447.5, 1440.0, 1275.0, 1267.5,
+            1117.5, 997.5, 982.5, 952.5, 885.0, 780.0, 592.5, 585.0
+        ];
+        
+        // Create horizontal bar chart
+        const ctx = document.getElementById('absenceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: departments,
+                datasets: [{
+                    label: 'Absence Hours',
+                    data: hours,
+                    backgroundColor: hours.map((h, i) => 
+                        i < 3 
+                            ? 'rgba(240, 147, 251, 0.8)' 
+                            : 'rgba(102, 126, 234, 0.8)'
+                    ),
+                    borderColor: hours.map((h, i) => 
+                        i < 3 
+                            ? 'rgba(240, 147, 251, 1)' 
+                            : 'rgba(102, 126, 234, 1)'
+                    ),
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.5,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Absence Hours: ' + context.parsed.x.toLocaleString('fi-FI', {
+                                    minimumFractionDigits: 1,
+                                    maximumFractionDigits: 1
+                                });
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString('fi-FI', {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0
+                                });
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
